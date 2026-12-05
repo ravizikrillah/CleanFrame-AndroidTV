@@ -107,6 +107,38 @@
     return 'wifi';
   }
 
+  function bluetooth(done) {
+    if (!done) done = function () {};
+    if (hasBridge() && window.AndroidBridge.openBluetoothSettings) {
+      try {
+        window.AndroidBridge.openBluetoothSettings();
+        done(null);
+      } catch (err) {
+        done({ message: 'Cannot open Bluetooth settings', detail: String(err) });
+      }
+    } else {
+      done(null);
+    }
+  }
+
+  function getWifiEnabled() {
+    if (hasBridge() && window.AndroidBridge.isWifiEnabled) {
+      try {
+        return !!window.AndroidBridge.isWifiEnabled();
+      } catch (e) {}
+    }
+    return true;
+  }
+
+  function getBluetoothEnabled() {
+    if (hasBridge() && window.AndroidBridge.isBluetoothEnabled) {
+      try {
+        return !!window.AndroidBridge.isBluetoothEnabled();
+      } catch (e) {}
+    }
+    return true;
+  }
+
   function apps(done) {
     if (!done) done = function () {};
     if (!hasBridge() || !window.AndroidBridge.getInstalledAppsJson) {
@@ -168,7 +200,10 @@
     home: home,
     settings: settings,
     network: network,
+    bluetooth: bluetooth,
     getNetworkType: getNetworkType,
+    getWifiEnabled: getWifiEnabled,
+    getBluetoothEnabled: getBluetoothEnabled,
     apps: apps
   };
 }());
