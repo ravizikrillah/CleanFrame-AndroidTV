@@ -1,6 +1,8 @@
 package com.example.tv;
 
 import android.app.Activity;
+import android.bluetooth.BluetoothAdapter;
+import android.bluetooth.BluetoothManager;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
@@ -10,6 +12,7 @@ import android.media.SoundPool;
 import android.net.ConnectivityManager;
 import android.net.NetworkInfo;
 import android.net.Uri;
+import android.net.wifi.WifiManager;
 import android.os.Bundle;
 import android.provider.Settings;
 import android.util.Log;
@@ -197,6 +200,41 @@ public class MainActivity extends Activity {
                     }
                 }
             });
+        }
+
+        @JavascriptInterface
+        public void openBluetoothSettings() {
+            runOnUiThread(() -> {
+                try {
+                    Intent intent = new Intent(Settings.ACTION_BLUETOOTH_SETTINGS);
+                    intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                    startActivity(intent);
+                } catch (Throwable t) {
+                    openNetworkSettings();
+                }
+            });
+        }
+
+        /* Apps cannot switch Wi-Fi or Bluetooth on Android 10+; these only read the current state. */
+        @JavascriptInterface
+        public boolean isWifiEnabled() {
+            try {
+                WifiManager wm = (WifiManager) getApplicationContext().getSystemService(Context.WIFI_SERVICE);
+                return wm != null && wm.isWifiEnabled();
+            } catch (Throwable ignored) {
+                return true;
+            }
+        }
+
+        @JavascriptInterface
+        public boolean isBluetoothEnabled() {
+            try {
+                BluetoothManager bm = (BluetoothManager) getSystemService(Context.BLUETOOTH_SERVICE);
+                BluetoothAdapter adapter = bm != null ? bm.getAdapter() : null;
+                return adapter != null && adapter.isEnabled();
+            } catch (Throwable ignored) {
+                return false;
+            }
         }
 
         @JavascriptInterface
